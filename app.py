@@ -28,7 +28,7 @@ PAGE = """<!doctype html>
   </form>
   {% if error %}<p class="note">{{ error }}</p>{% endif %}
   {% if answer %}<div class="answer">{{ answer }}</div>{% endif %}
-  <footer>Flask + Gemini API, deployed with Hodifly on every git push.</footer>
+  <footer>v2 · Flask + Gemini API, deployed with Hodifly on every git push.</footer>
 </body>
 </html>
 """
@@ -46,11 +46,18 @@ def index():
         else:
             try:
                 from google import genai
+                from google.genai import types
 
                 client = genai.Client()  # reads GEMINI_API_KEY from the environment
                 response = client.models.generate_content(
                     model=os.environ.get("GEMINI_MODEL", "gemini-3.6-flash"),
                     contents=question,
+                    config=types.GenerateContentConfig(
+                        system_instruction=(
+                            "Answer in plain text only, with no Markdown symbols "
+                            "(no #, *, or bullet lists). Keep it under 5 short sentences."
+                        ),
+                    ),
                 )
                 answer = response.text
             except Exception as exc:  # show the error during the demo instead of a blank 500
